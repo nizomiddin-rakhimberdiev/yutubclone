@@ -7,12 +7,9 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Production'da SECRET_KEY va DEBUG muhit o'zgaruvchilari orqali beriladi.
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-dev-only-key-change-me-in-production",
-)
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+SECRET_KEY = "django-insecure-dev-only-key-change-me-in-production"
+DEBUG = False
+ALLOWED_HOSTS = ["*"]
 
 
 INSTALLED_APPS = [
