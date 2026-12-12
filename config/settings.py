@@ -8,7 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Production'da SECRET_KEY va DEBUG muhit o'zgaruvchilari orqali beriladi.
 SECRET_KEY = "django-insecure-dev-only-key-change-me-in-production"
-DEBUG = False
+DEBUG = True
 ALLOWED_HOSTS = ["*"]
 
 
