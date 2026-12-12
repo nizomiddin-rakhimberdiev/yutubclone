@@ -78,6 +78,15 @@ media/       yuklangan videolar va muqovalar (avtomatik yaratiladi)
 - CSRF himoyasi barcha formalar va AJAX so'rovlarida ishlaydi (`X-CSRFToken`).
   Shablonlarda avtomatik escaping yoqilgan, shuning uchun XSS ishlamaydi.
 
+## Render'ga deploy
+
+- **Build Command:** `./build.sh` (kutubxonalar, `collectstatic`, `migrate`)
+- **Start Command:** `gunicorn config.wsgi:application`
+
+Render'ning bepul tarifida disk vaqtinchalik: har deploy va qayta ishga tushishda SQLite
+baza va yuklangan videolar o'chadi. Ma'lumotlar saqlanishi uchun Persistent Disk yoki
+PostgreSQL + fayl saqlash xizmati kerak.
+
 ## Production uchun eslatma
 
 Muhit o'zgaruvchilari: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0` va `DJANGO_ALLOWED_HOSTS`.
