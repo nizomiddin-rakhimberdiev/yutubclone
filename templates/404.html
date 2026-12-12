@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Sahifa topilmadi{% endblock %}
+
+{% block content %}
+  {% url 'videos:home' as home_url %}
+  {% include "partials/_empty.html" with title="Sahifa topilmadi" text="Bu sahifa mavjud emas yoki o'chirilgan." action_url=home_url action_label="Bosh sahifaga qaytish" %}
+{% endblock %}

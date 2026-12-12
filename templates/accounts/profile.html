@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load video_tags %}
+
+{% block title %}Akkauntim{% endblock %}
+
+{% block content %}
+  <div class="profile">
+    <header class="profile-head">
+      <span class="avatar avatar-xl" style="background: {{ user.username|avatar_color }}">{{ user.username|first|upper }}</span>
+      <div>
+        <h1>{{ user.username }}</h1>
+        <p class="muted">{{ user.email|default:"Email kiritilmagan" }} · {{ user.date_joined|date:"j E Y" }} dan beri a'zo</p>
+      </div>
+    </header>
+
+    <div class="stats">
+      {% if channel %}
+        <div class="stat"><strong>{{ stats.videos }}</strong><span>Video</span></div>
+        <div class="stat"><strong>{{ stats.views|short_number }}</strong><span>Ko'rishlar</span></div>
+      {% endif %}
+      <div class="stat"><strong>{{ stats.liked }}</strong><span>Yoqqan videolar</span></div>
+      <div class="stat"><strong>{{ stats.comments }}</strong><span>Izohlar</span></div>
+    </div>
+
+    <section class="profile-card">
+      <h2>Kanal</h2>
+      {% if channel %}
+        <div class="channel-chip">
+          <span class="avatar" style="background: {{ channel.name|avatar_color }}">{{ channel.initial }}</span>
+          <div>
+            <a class="channel-chip-name" href="{{ channel.get_absolute_url }}">{{ channel.name }}</a>
+            <small class="muted">{{ channel.created_at|date:"j E Y" }} da yaratilgan</small>
+          </div>
+        </div>
+        <div class="channel-actions">
+          <a class="btn btn-primary" href="{% url 'videos:upload' %}">{% icon "upload" 20 %} Video joylash</a>
+          <a class="btn btn-soft" href="{{ channel.get_absolute_url }}">{% icon "channel" 20 %} Kanalga o'tish</a>
+          <a class="btn btn-soft" href="{% url 'channels:edit' %}">{% icon "edit" 20 %} Tahrirlash</a>
+        </div>
+      {% else %}
+        <p class="muted">Sizda hali kanal yo'q. Video joylash uchun kanal oching.</p>
+        <a class="btn btn-primary" href="{% url 'channels:create' %}">Kanal yaratish</a>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

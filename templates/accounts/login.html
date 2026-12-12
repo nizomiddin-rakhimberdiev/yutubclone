@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load video_tags %}
+
+{% block title %}Kirish{% endblock %}
+
+{% block content %}
+  <div class="form-page">
+    <div class="form-card auth-card">
+      <div class="auth-logo">{% icon "logo" %}</div>
+      <h1>Kirish</h1>
+      <p class="muted">MiniTube akkauntingizga kiring</p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% for error in form.non_field_errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        {% for field in form %}
+          {% include "partials/_field.html" %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-block">Kirish</button>
+      </form>
+      <p class="auth-switch">Akkauntingiz yo'qmi? <a href="{% url 'accounts:signup' %}">Ro'yxatdan o'ting</a></p>
+    </div>
+  </div>
+{% endblock %}

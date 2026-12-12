@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{% if query %}“{{ query }}” — qidiruv{% else %}Bosh sahifa{% endif %}{% endblock %}
+
+{% block content %}
+  {% if query %}
+    <div class="page-head">
+      <h1>“{{ query }}” bo'yicha natijalar</h1>
+      <p class="muted">{{ page_obj.paginator.count }} ta video topildi · <a href="{% url 'videos:home' %}">Qidiruvni tozalash</a></p>
+    </div>
+  {% endif %}
+
+  {% if page_obj.object_list %}
+    <div class="video-grid">
+      {% for video in page_obj %}
+        {% include "partials/_video_card.html" %}
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav class="pagination" aria-label="Sahifalar">
+        {% if page_obj.has_previous %}
+          <a class="btn btn-soft" href="?{% if query %}q={{ query|urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}">← Oldingi</a>
+        {% endif %}
+        <span class="muted">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a class="btn btn-soft" href="?{% if query %}q={{ query|urlencode }}&{% endif %}page={{ page_obj.next_page_number }}">Keyingi →</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% elif query %}
+    {% include "partials/_empty.html" with title="Hech narsa topilmadi" text="Boshqa so'z bilan qidirib ko'ring." %}
+  {% else %}
+    {% url 'videos:upload' as upload_url %}
+    {% include "partials/_empty.html" with title="Hali videolar yo'q" text="Birinchi videoni siz joylang!" action_url=upload_url action_label="Video joylash" %}
+  {% endif %}
+{% endblock %}

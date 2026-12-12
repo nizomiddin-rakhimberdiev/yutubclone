@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load video_tags %}
+
+{% block title %}{{ video.title }}{% endblock %}
+{% block body_class %}watch-page{% endblock %}
+
+{% block content %}
+<div class="watch-layout">
+  <section class="watch-main">
+    <div class="player">
+      <video controls playsinline preload="metadata" src="{{ video.video_file.url }}"{% if video.thumbnail %} poster="{{ video.thumbnail.url }}"{% endif %}>
+        Brauzeringiz video ijro etishni qo'llab-quvvatlamaydi.
+      </video>
+    </div>
+
+    <h1 class="watch-title">{{ video.title }}</h1>
+
+    <div class="watch-bar">
+      <div class="channel-chip">
+        <a href="{{ video.channel.get_absolute_url }}" class="avatar" style="background: {{ video.channel.name|avatar_color }}">{{ video.channel.initial }}</a>
+        <div>
+          <a href="{{ video.channel.get_absolute_url }}" class="channel-chip-name">{{ video.channel.name }}</a>
+          <small class="muted">@{{ video.channel.owner.username }}</small>
+        </div>
+      </div>
+
+      <div class="watch-actions">
+        <button type="button"
+                class="pill like-btn{% if user_liked %} liked{% endif %}"
+                data-like-url="{% url 'videos:like' video.pk %}"
+                aria-pressed="{{ user_liked|yesno:'true,false' }}"
+                title="{% if user.is_authenticated %}Yoqdi{% else %}Like bosish uchun tizimga kiring{% endif %}">
+          {% icon "like" 20 %}<span class="like-count">{{ likes_count }}</span>
+        </button>
+        {% if is_owner %}
+          <form method="post" action="{% url 'videos:delete' video.pk %}" data-confirm="“{{ video.title }}” videosini o'chirishni xohlaysizmi? Bu amalni qaytarib bo'lmaydi.">
+            {% csrf_token %}
+            <button type="submit" class="pill pill-danger">{% icon "delete" 20 %}<span>O'chirish</span></button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="description-box">
+      <p class="desc-stats">{{ video.views_count }} marta ko'rilgan · {{ video.created_at|date:"j E Y" }}</p>
+      <p class="desc-text">{{ video.description|urlize|linebreaksbr }}</p>
+    </div>
+
+    <section id="comments" class="comments">
+      <h2>{{ comments|length }} ta izoh</h2>
+
+      {% if user.is_authenticated %}
+        <form class="comment-form" method="post" action="{% url 'comments:add' video.pk %}">
+          {% csrf_token %}
+          <span class="avatar" style="background: {{ user.username|avatar_color }}">{{ user.username|first|upper }}</span>
+          <div class="comment-form-body">
+            {{ comment_form.text }}
+            <div class="comment-form-actions">
+              <button type="reset" class="btn btn-ghost">Bekor qilish</button>
+              <button type="submit" class="btn btn-primary">Izoh qoldirish</button>
+            </div>
+          </div>
+        </form>
+      {% else %}
+        <p class="login-hint">Izoh qoldirish uchun <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">tizimga kiring</a>.</p>
+      {% endif %}
+
+      <div class="comment-list">
+        {% for comment in comments %}
+          <article class="comment">
+            <span class="avatar" style="background: {{ comment.author.username|avatar_color }}">{{ comment.author.username|first|upper }}</span>
+            <div class="comment-body">
+              <p class="comment-head">
+                <strong>@{{ comment.author.username }}</strong>
+                <time datetime="{{ comment.created_at|date:'c' }}" title="{{ comment.created_at|date:'d.m.Y H:i' }}">{{ comment.created_at|time_ago }}</time>
+              </p>
+              <p class="comment-text">{{ comment.text|linebreaksbr }}</p>
+              {% if comment.author_id == user.id %}
+                <form method="post" action="{% url 'comments:delete' comment.pk %}" data-confirm="Izohni o'chirishni xohlaysizmi?">
+                  {% csrf_token %}
+                  <button type="submit" class="link-btn">{% icon "delete" 16 %} O'chirish</button>
+                </form>
+              {% endif %}
+            </div>
+          </article>
+        {% empty %}
+          <p class="muted">Hali izohlar yo'q. Birinchi bo'ling!</p>
+        {% endfor %}
+      </div>
+    </section>
+  </section>
+
+  <aside class="watch-side" aria-label="Boshqa videolar">
+    {% for item in related_videos %}
+      <a href="{{ item.get_absolute_url }}" class="compact-card">
+        <span class="thumb">
+          {% if item.thumbnail %}
+            <img src="{{ item.thumbnail.url }}" alt="" loading="lazy">
+          {% else %}
+            <video src="{{ item.video_file.url }}#t=1" preload="metadata" muted playsinline></video>
+          {% endif %}
+        </span>
+        <span class="compact-text">
+          <strong>{{ item.title }}</strong>
+          <small>{{ item.channel.name }}</small>
+          <small>{{ item.views_count|short_number }} marta ko'rilgan · {{ item.created_at|time_ago }}</small>
+        </span>
+      </a>
+    {% empty %}
+      <p class="muted">Boshqa videolar hali yo'q.</p>
+    {% endfor %}
+  </aside>
+</div>
+{% endblock %}

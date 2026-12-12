@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Trendda{% endblock %}
+
+{% block content %}
+  <div class="page-head">
+    <h1>Trendda</h1>
+    <p class="muted">Eng ko'p ko'rilgan videolar</p>
+  </div>
+  {% if videos %}
+    <div class="video-grid">
+      {% for video in videos %}
+        {% include "partials/_video_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    {% include "partials/_empty.html" with title="Hali videolar yo'q" %}
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% load video_tags %}
+<article class="video-card">
+  <a href="{{ video.get_absolute_url }}" class="thumb" tabindex="-1" aria-hidden="true">
+    {% if video.thumbnail %}
+      <img src="{{ video.thumbnail.url }}" alt="" loading="lazy">
+    {% else %}
+      <video src="{{ video.video_file.url }}#t=1" preload="metadata" muted playsinline></video>
+    {% endif %}
+  </a>
+  <div class="card-meta">
+    {% if not hide_channel %}
+      <a href="{{ video.channel.get_absolute_url }}" class="avatar avatar-sm" style="background: {{ video.channel.name|avatar_color }}" title="{{ video.channel.name }}">{{ video.channel.initial }}</a>
+    {% endif %}
+    <div class="card-text">
+      <h3 class="card-title"><a href="{{ video.get_absolute_url }}" title="{{ video.title }}">{{ video.title }}</a></h3>
+      {% if not hide_channel %}
+        <a class="card-channel" href="{{ video.channel.get_absolute_url }}">{{ video.channel.name }}</a>
+      {% endif %}
+      <p class="card-stats">{{ video.views_count|short_number }} marta ko'rilgan · {{ video.created_at|time_ago }}</p>
+    </div>
+  </div>
+</article>

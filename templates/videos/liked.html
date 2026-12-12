@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Yoqqan videolar{% endblock %}
+
+{% block content %}
+  <div class="page-head">
+    <h1>Yoqqan videolar</h1>
+    <p class="muted">Siz like bosgan videolar</p>
+  </div>
+  {% if videos %}
+    <div class="video-grid">
+      {% for video in videos %}
+        {% include "partials/_video_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    {% url 'videos:home' as home_url %}
+    {% include "partials/_empty.html" with title="Hali hech narsa yoqmadi" text="Videolarga like bosing — ular shu yerda paydo bo'ladi." action_url=home_url action_label="Videolarni ko'rish" %}
+  {% endif %}
+{% endblock %}

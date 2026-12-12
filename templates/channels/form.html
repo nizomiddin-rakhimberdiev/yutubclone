@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Kanalni tahrirlash{% else %}Kanal yaratish{% endif %}{% endblock %}
+
+{% block content %}
+  <div class="form-page">
+    <div class="form-card">
+      <h1>{% if is_edit %}Kanalni tahrirlash{% else %}Kanal yaratish{% endif %}</h1>
+      <p class="muted">{% if is_edit %}Kanal nomi va tavsifini yangilang.{% else %}Har bir foydalanuvchi bitta kanal ochishi mumkin. Kanalsiz video joylab bo'lmaydi.{% endif %}</p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for error in form.non_field_errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        {% for field in form %}
+          {% include "partials/_field.html" %}
+        {% endfor %}
+        <div class="form-actions">
+          <a href="{% if is_edit %}{% url 'channels:mine' %}{% else %}{% url 'videos:home' %}{% endif %}" class="btn btn-ghost">Bekor qilish</a>
+          <button type="submit" class="btn btn-primary">{% if is_edit %}Saqlash{% else %}Kanal yaratish{% endif %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

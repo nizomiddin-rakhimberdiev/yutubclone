@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Video joylash{% endblock %}
+
+{% block content %}
+  <div class="form-page">
+    <div class="form-card">
+      <h1>Video joylash</h1>
+      <p class="muted">Kanal: <a href="{{ channel.get_absolute_url }}">{{ channel.name }}</a></p>
+
+      <form method="post" enctype="multipart/form-data" data-upload-progress novalidate>
+        {% csrf_token %}
+        {% for error in form.non_field_errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        {% for field in form %}
+          {% include "partials/_field.html" %}
+        {% endfor %}
+
+        <div class="progress" hidden>
+          <div class="progress-bar"><span></span></div>
+          <small class="progress-label">Yuklanmoqda… 0%</small>
+        </div>
+
+        <div class="form-actions">
+          <a href="{{ channel.get_absolute_url }}" class="btn btn-ghost">Bekor qilish</a>
+          <button type="submit" class="btn btn-primary">Joylash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

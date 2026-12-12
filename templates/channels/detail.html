@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load video_tags %}
+
+{% block title %}{{ channel.name }}{% endblock %}
+
+{% block content %}
+  <div class="channel-banner" style="--accent: {{ channel.name|avatar_color }}"></div>
+
+  <header class="channel-header">
+    <span class="avatar avatar-xl" style="background: {{ channel.name|avatar_color }}">{{ channel.initial }}</span>
+    <div class="channel-info">
+      <h1>{{ channel.name }}</h1>
+      <p class="muted">@{{ channel.owner.username }} · {{ videos|length }} ta video · {{ total_views|short_number }} marta ko'rilgan</p>
+      {% if channel.description %}<p class="channel-desc">{{ channel.description|linebreaksbr }}</p>{% endif %}
+      {% if is_owner %}
+        <div class="channel-actions">
+          <a href="{% url 'videos:upload' %}" class="btn btn-primary">{% icon "upload" 20 %} Video joylash</a>
+          <a href="{% url 'channels:edit' %}" class="btn btn-soft">{% icon "edit" 20 %} Kanalni tahrirlash</a>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <h2 class="section-title">Videolar</h2>
+  {% if videos %}
+    <div class="video-grid">
+      {% for video in videos %}
+        {% include "partials/_video_card.html" with hide_channel=True %}
+      {% endfor %}
+    </div>
+  {% elif is_owner %}
+    {% url 'videos:upload' as upload_url %}
+    {% include "partials/_empty.html" with title="Kanalingizda hali video yo'q" text="Birinchi videongizni joylang." action_url=upload_url action_label="Video joylash" %}
+  {% else %}
+    {% include "partials/_empty.html" with title="Bu kanalda hali video yo'q" %}
+  {% endif %}
+{% endblock %}

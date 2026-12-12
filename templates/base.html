@@ -1,0 +1,94 @@
+{% load static video_tags %}<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Bosh sahifa{% endblock %} · MiniTube</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Crect width='30' height='22' rx='6' fill='%23ff0033'/%3E%3Cpath d='M12 6.5v9l7.5-4.5z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% with view_name=request.resolver_match.view_name %}
+  <header class="navbar">
+    <div class="nav-left">
+      <button class="icon-btn" id="sidebar-toggle" type="button" aria-label="Menyu" aria-controls="sidebar">{% icon "menu" %}</button>
+      <a href="{% url 'videos:home' %}" class="logo" aria-label="MiniTube bosh sahifa">{% icon "logo" %}<span>MiniTube</span></a>
+    </div>
+
+    <form class="search" action="{% url 'videos:home' %}" method="get" role="search">
+      <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Qidirish" aria-label="Videolarni qidirish">
+      <button type="submit" aria-label="Qidirish">{% icon "search" %}</button>
+    </form>
+
+    <div class="nav-right">
+      {% if user.is_authenticated %}
+        <a href="{% url 'videos:upload' %}" class="btn btn-soft upload-btn" title="Video joylash">{% icon "upload" %}<span>Yaratish</span></a>
+        <div class="user-menu">
+          <button class="avatar" type="button" id="user-menu-toggle" style="background: {{ user.username|avatar_color }}" aria-haspopup="true" aria-expanded="false" aria-label="Foydalanuvchi menyusi">{{ user.username|first|upper }}</button>
+          <div class="dropdown" id="user-dropdown" hidden>
+            <div class="dropdown-header">
+              <span class="avatar" style="background: {{ user.username|avatar_color }}">{{ user.username|first|upper }}</span>
+              <div>
+                <strong>{{ user.username }}</strong>
+                <small>{{ user.email|default:"email kiritilmagan" }}</small>
+              </div>
+            </div>
+            <a href="{% url 'accounts:profile' %}">{% icon "account" %} Akkauntim</a>
+            <a href="{% url 'channels:mine' %}">{% icon "channel" %} Mening kanalim</a>
+            <a href="{% url 'videos:liked' %}">{% icon "like" %} Yoqqan videolar</a>
+            {% if user.is_staff %}<a href="{% url 'admin:index' %}">{% icon "admin" %} Admin panel</a>{% endif %}
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button type="submit">{% icon "logout" %} Chiqish</button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <a class="btn btn-outline" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">{% icon "account" %} Kirish</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <nav aria-label="Asosiy navigatsiya">
+      <a href="{% url 'videos:home' %}" class="side-link {% if view_name == 'videos:home' %}active{% endif %}">{% icon "home" %}<span>Bosh sahifa</span></a>
+      <a href="{% url 'videos:trending' %}" class="side-link {% if view_name == 'videos:trending' %}active{% endif %}">{% icon "trending" %}<span>Trendda</span></a>
+      <hr>
+      {% if user.is_authenticated %}
+        <a href="{% url 'channels:mine' %}" class="side-link {% if view_name == 'channels:detail' and request.resolver_match.kwargs.pk == user.channel.pk %}active{% endif %}">{% icon "channel" %}<span>Mening kanalim</span></a>
+        <a href="{% url 'videos:liked' %}" class="side-link {% if view_name == 'videos:liked' %}active{% endif %}">{% icon "like" %}<span>Yoqqanlar</span></a>
+        <a href="{% url 'videos:upload' %}" class="side-link {% if view_name == 'videos:upload' %}active{% endif %}">{% icon "upload" %}<span>Video joylash</span></a>
+        <a href="{% url 'accounts:profile' %}" class="side-link {% if view_name == 'accounts:profile' %}active{% endif %}">{% icon "account" %}<span>Akkaunt</span></a>
+      {% else %}
+        <div class="side-signin">
+          <p>Like bosish, izoh yozish va video joylash uchun tizimga kiring.</p>
+          <a class="btn btn-outline" href="{% url 'accounts:login' %}">{% icon "account" %} Kirish</a>
+        </div>
+      {% endif %}
+      <hr>
+      <p class="side-footer">© {% now "Y" %} MiniTube · Django MVT</p>
+    </nav>
+  </aside>
+  <div class="overlay" id="overlay" hidden></div>
+{% endwith %}
+
+  <main class="content">
+    {% if messages %}
+      <div class="toasts" role="status">
+        {% for message in messages %}
+          <div class="toast toast-{{ message.tags }}">
+            <span>{{ message }}</span>
+            <button type="button" class="toast-close" aria-label="Yopish">{% icon "close" 18 %}</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
